@@ -1,0 +1,78 @@
+ALTERAÇÕES NECESSÁRIAS:
+
+1. Na função obter_dias_disponiveis() - linha ~520:
+
+SUBSTITUIR:
+    public function obter_dias_disponiveis() {
+        global $wpdb;
+        $tabela = $wpdb->prefix . 'culto_primicias';
+        $dias_ocupados = $wpdb->get_col("SELECT dia FROM $tabela");
+        $dias = array();
+        for ($i = 1; $i <= 12; $i++) {
+            $dias[] = array('dia' => $i, 'ocupado' => in_array($i, $dias_ocupados));
+        }
+        wp_send_json_success($dias);
+    }
+
+POR:
+    public function obter_dias_disponiveis() {
+        global $wpdb;
+        $tabela = $wpdb->prefix . 'culto_primicias';
+        $registros = $wpdb->get_results("SELECT dia, nome_pastor FROM $tabela");
+        $dias_ocupados = array();
+        foreach ($registros as $reg) {
+            $dias_ocupados[$reg->dia] = $reg->nome_pastor;
+        }
+        $dias = array();
+        for ($i = 1; $i <= 12; $i++) {
+            $dias[] = array(
+                'dia' => $i, 
+                'ocupado' => isset($dias_ocupados[$i]),
+                'nome' => isset($dias_ocupados[$i]) ? $dias_ocupados[$i] : ''
+            );
+        }
+        wp_send_json_success($dias);
+    }
+
+2. Na função renderizarDias do JavaScript - linha ~560:
+
+SUBSTITUIR:
+            function renderizarDias(dias) {
+                var html = '';
+                dias.forEach(function(dia) {
+                    var classe = dia.ocupado ? 'dia-botao ocupado' : 'dia-botao';
+                    var status = dia.ocupado ? 'Ocupado' : 'Disponível';
+                    var disabled = dia.ocupado ? 'data-disabled=\"true\"' : '';
+                    html += '<div class=\"' + classe + '\" data-dia=\"' + dia.dia + '\" ' + disabled + '>';
+                    html += '<div class=\"dia-numero\">' + (dia.dia < 10 ? '0' : '') + dia.dia + '</div>';
+                    html += '<div class=\"dia-status\">' + status + '</div></div>';
+                });
+
+POR:
+            function renderizarDias(dias) {
+                var html = '';
+                dias.forEach(function(dia) {
+                    var classe = dia.ocupado ? 'dia-botao ocupado' : 'dia-botao';
+                    var status = dia.ocupado ? 'Reservada' : 'Disponível';
+                    var disabled = dia.ocupado ? 'data-disabled=\"true\"' : '';
+                    html += '<div class=\"' + classe + '\" data-dia=\"' + dia.dia + '\" ' + disabled + '>';
+                    html += '<div class=\"dia-numero\">' + (dia.dia < 10 ? '0' : '') + dia.dia + '</div>';
+                    html += '<div class=\"dia-status\">' + status + '</div>';
+                    if (dia.ocupado && dia.nome) {
+                        html += '<div class=\"dia-nome\">' + dia.nome + '</div>';
+                    }
+                    html += '</div>';
+                });
+
+3. Adicionar CSS para .dia-nome no estilo do formulário - linha ~470:
+
+ADICIONAR APÓS .dia-status:
+            .dia-nome { font-size: 10px; margin-top: 5px; font-weight: 600; line-height: 1.2; }
+
+4. Na função exibir_pagina_principal - linha ~420:
+
+SUBSTITUIR:
+                        $status = $ocupado ? 'OCUPADO' : 'DISPONÍVEL';
+
+POR:
+                        $status = $ocupado ? 'RESERVADA' : 'DISPONÍVEL';

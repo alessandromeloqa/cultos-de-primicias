@@ -1,0 +1,55 @@
+SUBSTITUA ESTAS DUAS FUNÇÕES NO ARQUIVO culto-primicias.php:
+
+1. Localize a linha ~520 e substitua a função obter_dias_disponiveis por:
+
+    public function obter_dias_disponiveis() {
+        global $wpdb;
+        $tabela = $wpdb->prefix . 'culto_primicias';
+        $registros = $wpdb->get_results("SELECT dia, nome_pastor FROM $tabela");
+        $dias_ocupados = array();
+        foreach ($registros as $reg) {
+            $dias_ocupados[$reg->dia] = $reg->nome_pastor;
+        }
+        $dias = array();
+        for ($i = 1; $i <= 12; $i++) {
+            $dias[] = array(
+                'dia' => $i, 
+                'ocupado' => isset($dias_ocupados[$i]),
+                'nome' => isset($dias_ocupados[$i]) ? $dias_ocupados[$i] : ''
+            );
+        }
+        wp_send_json_success($dias);
+    }
+
+2. Localize a linha ~560 dentro da função renderizarDias e substitua por:
+
+            function renderizarDias(dias) {
+                var html = '';
+                dias.forEach(function(dia) {
+                    var classe = dia.ocupado ? 'dia-botao ocupado' : 'dia-botao';
+                    var status = dia.ocupado ? 'Reservada' : 'Disponível';
+                    var disabled = dia.ocupado ? 'data-disabled=\"true\"' : '';
+                    html += '<div class=\"' + classe + '\" data-dia=\"' + dia.dia + '\" ' + disabled + '>';
+                    html += '<div class=\"dia-numero\">' + (dia.dia < 10 ? '0' : '') + dia.dia + '</div>';
+                    html += '<div class=\"dia-status\">' + status + '</div>';
+                    if (dia.ocupado && dia.nome) {
+                        html += '<div class=\"dia-nome\">' + dia.nome + '</div>';
+                    }
+                    html += '</div>';
+                });
+                $('#grade-dias').html(html);
+                $('.dia-botao:not(.ocupado)').on('click', function() {
+                    $('.dia-botao').removeClass('selecionado');
+                    $(this).addClass('selecionado');
+                    diaSelecionado = $(this).data('dia');
+                    $('#dia_escolhido').val(diaSelecionado);
+                });
+            }
+
+3. Adicione o CSS .dia-nome na linha ~480 (dentro do <style> do formulário):
+
+            .dia-nome { font-size: 10px; margin-top: 5px; font-weight: 600; line-height: 1.2; }
+
+4. Altere OCUPADO para RESERVADA na linha ~420:
+
+                        $status = $ocupado ? 'RESERVADA' : 'DISPONÍVEL';

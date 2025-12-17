@@ -1,0 +1,135 @@
+====================================================================
+INSTRUÇÕES PARA ATUALIZAR O PLUGIN COM FUNCIONALIDADES ADMINISTRATIVAS
+====================================================================
+
+O plugin agora possui funcionalidades completas de administração no painel.
+
+NOVAS FUNCIONALIDADES ADICIONADAS:
+===================================
+
+1. BOTÃO "ADICIONAR REGISTRO"
+   - Permite adicionar novos registros manualmente pelo painel administrativo
+   - Mostra apenas os dias disponíveis no dropdown
+   - Valida se o dia já está ocupado
+
+2. BOTÃO "EDITAR" EM CADA REGISTRO
+   - Permite editar o nome do pastor e o dia
+   - Mantém a data de registro original
+   - Valida conflitos de dias
+
+3. FORMULÁRIOS COMPLETOS
+   - Interface amigável para adicionar/editar
+   - Validação de dados
+   - Mensagens de sucesso/erro
+
+4. GERENCIAMENTO COMPLETO
+   - Adicionar registros
+   - Editar registros existentes
+   - Excluir registros
+   - Resetar todos os registros
+   - Exportar para PDF
+
+COMO APLICAR A ATUALIZAÇÃO:
+============================
+
+OPÇÃO 1 - Substituir arquivo completo:
+---------------------------------------
+1. Faça backup do arquivo atual: culto-primicias.php
+2. Renomeie "culto-primicias-novo.php" para "culto-primicias.php"
+3. Adicione o conteúdo de "parte-final.txt" ao final do arquivo
+4. Adicione as funções do frontend (formulário público e AJAX)
+
+OPÇÃO 2 - Modificação manual:
+------------------------------
+No arquivo culto-primicias.php, localize a função pagina_admin() e substitua por:
+
+public function pagina_admin() {
+    global $wpdb;
+    $tabela = $wpdb->prefix . 'culto_primicias';
+    
+    // Processar ações
+    if (isset($_GET['acao'])) {
+        switch ($_GET['acao']) {
+            case 'excluir':
+                if (isset($_GET['id'])) {
+                    $wpdb->delete($tabela, array('id' => intval($_GET['id'])));
+                    echo '<div class="notice notice-success"><p>Registro excluído!</p></div>';
+                }
+                break;
+            case 'editar':
+                $this->exibir_formulario_edicao();
+                return;
+            case 'adicionar':
+                $this->exibir_formulario_adicionar();
+                return;
+        }
+    }
+    
+    // Processar formulários
+    if (isset($_POST['salvar_registro'])) {
+        $this->processar_formulario_admin();
+    }
+    
+    // ... resto do código
+}
+
+Depois adicione os novos métodos:
+- processar_formulario_admin()
+- exibir_formulario_adicionar()
+- exibir_formulario_edicao()
+- exibir_pagina_principal()
+
+ALTERAÇÕES NA TABELA DE REGISTROS:
+===================================
+
+Adicione o botão "Editar" na coluna de ações:
+
+<td>
+    <a href="?page=culto-primicias&acao=editar&id=<?php echo $reg->id; ?>" 
+       class="button button-small" style="margin-right: 5px;">
+        Editar
+    </a>
+    <a href="?page=culto-primicias&acao=excluir&id=<?php echo $reg->id; ?>" 
+       class="button button-small"
+       onclick="return confirm('Deseja realmente excluir este registro?');">
+        Excluir
+    </a>
+</td>
+
+ADICIONE O BOTÃO "ADICIONAR REGISTRO":
+=======================================
+
+Na seção de botões de ação, adicione:
+
+<a href="?page=culto-primicias&acao=adicionar" class="ibac-btn-primary">
+    <span class="dashicons dashicons-plus" style="vertical-align: middle; margin-right: 5px;"></span>
+    Adicionar Registro
+</a>
+
+TESTE AS FUNCIONALIDADES:
+==========================
+
+1. Acesse o painel administrativo do WordPress
+2. Vá em "Primícias" no menu lateral
+3. Teste o botão "Adicionar Registro"
+4. Teste o botão "Editar" em um registro existente
+5. Verifique se a validação de dias duplicados funciona
+6. Teste a exportação para PDF
+7. Teste o reset de registros
+
+CAMPOS GERENCIÁVEIS:
+====================
+
+- Dia (1-12 de janeiro)
+- Nome do Pastor
+- Data de Registro (automática, não editável)
+
+VALIDAÇÕES IMPLEMENTADAS:
+==========================
+
+- Não permite dias duplicados
+- Campos obrigatórios
+- Sanitização de dados
+- Verificação de permissões (manage_options)
+
+====================================================================
