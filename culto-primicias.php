@@ -69,8 +69,9 @@ class CultoPrimicias {
         $pdf = new FPDF('P', 'mm', 'A4');
         $pdf->AddPage();
         
+        $ano_evento = $this->obter_ano_evento();
         $pdf->SetFont('Arial', 'B', 18);
-        $pdf->Cell(0, 10, utf8_decode('Culto de Primícias 2026'), 0, 1, 'C');
+        $pdf->Cell(0, 10, utf8_decode('Culto de Primícias ' . $ano_evento), 0, 1, 'C');
         $pdf->SetFont('Arial', '', 11);
         $pdf->Cell(0, 8, utf8_decode('Igreja Batista A Vida Só em Jesus'), 0, 1, 'C');
         $pdf->SetFont('Arial', '', 10);
@@ -115,7 +116,7 @@ class CultoPrimicias {
             $fill = false;
             foreach ($registros as $reg) {
                 $pdf->SetFillColor(245, 245, 245);
-                $pdf->Cell(30, 7, str_pad($reg->dia, 2, '0', STR_PAD_LEFT) . '/01', 1, 0, 'C', $fill);
+                $pdf->Cell(30, 7, str_pad($reg->dia, 2, '0', STR_PAD_LEFT) . '/01/' . $ano_evento, 1, 0, 'C', $fill);
                 $pdf->Cell(160, 7, utf8_decode(substr($reg->nome_pastor, 0, 60)), 1, 1, 'L', $fill);
                 $fill = !$fill;
             }
@@ -211,10 +212,12 @@ class CultoPrimicias {
                             <td>
                                 <select name="dia" id="dia" required style="width: 100%; padding: 8px;">
                                     <option value="">Selecione um dia</option>
-                                    <?php for ($i = 1; $i <= 12; $i++): ?>
+                                    <?php 
+                                    $ano_evento = $this->obter_ano_evento();
+                                    for ($i = 1; $i <= 12; $i++): ?>
                                         <?php if (!in_array($i, $dias_ocupados)): ?>
                                             <option value="<?php echo $i; ?>">
-                                                <?php echo str_pad($i, 2, '0', STR_PAD_LEFT); ?>/01/2025
+                                                <?php echo str_pad($i, 2, '0', STR_PAD_LEFT); ?>/01/<?php echo $ano_evento; ?>
                                             </option>
                                         <?php endif; ?>
                                     <?php endfor; ?>
@@ -270,10 +273,12 @@ class CultoPrimicias {
                             <th><label for="dia">Dia *</label></th>
                             <td>
                                 <select name="dia" id="dia" required style="width: 100%; padding: 8px;">
-                                    <?php for ($i = 1; $i <= 12; $i++): ?>
+                                    <?php 
+                                    $ano_evento = $this->obter_ano_evento();
+                                    for ($i = 1; $i <= 12; $i++): ?>
                                         <?php if ($i == $registro->dia || !in_array($i, $dias_ocupados)): ?>
                                             <option value="<?php echo $i; ?>" <?php selected($registro->dia, $i); ?>>
-                                                <?php echo str_pad($i, 2, '0', STR_PAD_LEFT); ?>/01/2025
+                                                <?php echo str_pad($i, 2, '0', STR_PAD_LEFT); ?>/01/<?php echo $ano_evento; ?>
                                             </option>
                                         <?php endif; ?>
                                     <?php endfor; ?>
@@ -322,7 +327,7 @@ class CultoPrimicias {
             <div class="ibac-header">
                 <img src="<?php echo $logo_url; ?>" alt="IBAC" onerror="this.style.display='none'">
                 <div class="ibac-header-text">
-                    <h1>Gestão do Culto de Primícias 2025</h1>
+                    <h1>Gestão do Culto de Primícias <?php echo $this->obter_ano_evento(); ?></h1>
                     <p>Igreja Batista A Vida Só em Jesus - Sistema de Inscrição e Gerenciamento</p>
                 </div>
             </div>
@@ -373,7 +378,7 @@ class CultoPrimicias {
                     <tbody>
                         <?php foreach ($registros as $reg): ?>
                         <tr>
-                            <td><strong><?php echo str_pad($reg->dia, 2, '0', STR_PAD_LEFT); ?>/01/2025</strong></td>
+                            <td><strong><?php echo str_pad($reg->dia, 2, '0', STR_PAD_LEFT); ?>/01/<?php echo $this->obter_ano_evento(); ?></strong></td>
                             <td><?php echo esc_html($reg->nome_pastor); ?></td>
                             <td><?php echo date('d/m/Y H:i', strtotime($reg->data_registro)); ?></td>
                             <td>
@@ -460,7 +465,7 @@ class CultoPrimicias {
             <div class="ibac-form-header">
                 <img src="<?php echo $logo_url; ?>" alt="IBAC" onerror="this.style.display='none'">
                 <h2>Escolha seu Dia para Ministrar</h2>
-                <p>Culto de Primícias 2026 • 01 a 12 de Janeiro</p>
+                <p>Culto de Primícias <?php echo $this->obter_ano_evento(); ?> • 01 a 12 de Janeiro</p>
             </div>
             <div class="ibac-form-body">
                 <div id="mensagem-resultado" style="display: none;"></div>
@@ -527,6 +532,12 @@ class CultoPrimicias {
     }
     
     public function enfileirar_scripts_admin() {}
+    
+    private function obter_ano_evento() {
+        $mes_atual = (int)date('n');
+        $ano_atual = (int)date('Y');
+        return ($mes_atual >= 1) ? $ano_atual + 1 : $ano_atual;
+    }
     
     private function obter_script_js() {
         return "

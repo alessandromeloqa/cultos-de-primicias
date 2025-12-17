@@ -1,0 +1,28 @@
+# WordPress
+*.log
+.htaccess
+
+# Backups
+*-backup.php
+*-backup*.php
+*_bkp_*.php
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.txt
+!README.txt
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-*
+
+# Arquivos de desenvolvimento
+node_modules/
+*.zip
